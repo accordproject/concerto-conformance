@@ -22,6 +22,12 @@ This test suite enables straightforward integration with CI/CD pipelines, so Con
     `npm install`
 2. Run the Javascript test suite (semantic and instance features):
     `npm test`
+
+    To test a local Concerto build instead of the npm packages, set `PARSER_PATH`,
+    `MODELFILE_PATH` and `MODELMANAGER_PATH` (see `.env-example`). Absolute paths are
+    simplest; a relative path is resolved from
+    `semantic/features/support/Javascript/utils/`. The instance features use
+    `MODELFILE_PATH` too.
 3. Run tests for C#:
     `npm run test:csharp`
 4. Running tests for Rust can be done through the concerto-rust repository.   
