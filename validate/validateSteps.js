@@ -2,7 +2,9 @@ import { Before, When, Then } from '@cucumber/cucumber';
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
-import { ModelLoader, Factory, Serializer } from '@accordproject/concerto-core';
+import { loadInstanceDependencies } from '../common/dynamicLoader.ts';
+
+const { ModelLoader, Factory, Serializer } = await loadInstanceDependencies();
 
 let output = '';
 let error = '';

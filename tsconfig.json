@@ -13,5 +13,5 @@
     "isolatedModules": true
   },
   "exclude": ["node_modules","semantic/features/support/Javascript/**/*.template.ts"],
-  "include": ["semantic/features/support/Javascript/*.ts", "semantic/features/support/templates/Javascript/world.template.ts", "semantic/features/support/templates/Javascript/steps.template.ts"]
+  "include": ["common/*.ts", "semantic/features/support/Javascript/*.ts", "semantic/features/support/templates/Javascript/world.template.ts", "semantic/features/support/templates/Javascript/steps.template.ts"]
 }

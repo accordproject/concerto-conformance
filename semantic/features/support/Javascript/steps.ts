@@ -1,6 +1,6 @@
 import { Given, When, Then, Before } from '@cucumber/cucumber';
 import { loadCTO } from './utils/loadCTO.ts';
-import { loadDependencies } from './utils/dynamicLoader.ts';
+import { loadDependencies } from '../../../../common/dynamicLoader.ts';
 import assert from 'assert';
 import path from 'path';
 import fs from 'fs';
