@@ -1,5 +1,5 @@
 import { setWorldConstructor, IWorldOptions } from '@cucumber/cucumber';
-import { loadDependencies } from './utils/dynamicLoader.ts';
+import { loadDependencies } from '../../../../common/dynamicLoader.ts';
 
 export class CustomWorld {
   public modelManager: any;

@@ -2,25 +2,9 @@ import { Before, When, Then } from '@cucumber/cucumber';
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
-import 'dotenv/config';
+import { loadInstanceDependencies } from '../common/dynamicLoader.ts';
 
-// Load concerto-core from MODELFILE_PATH when it is set, the same way the
-// semantic suite does (semantic/features/support/Javascript/utils/dynamicLoader.ts),
-// so both suites test the same build. Concerto's CI points it at the packages it
-// just built; without it, this would always test the version installed from npm.
-// A relative path is resolved from dynamicLoader.ts's directory, so one value
-// works for both suites.
-const DYNAMIC_LOADER_DIR = new URL('../semantic/features/support/Javascript/utils/', import.meta.url);
-
-function resolveImportPath(importPath) {
-  return importPath.startsWith('.') ? new URL(importPath, DYNAMIC_LOADER_DIR).href : importPath;
-}
-
-const coreModule = await import(resolveImportPath(process.env.MODELFILE_PATH || '@accordproject/concerto-core'));
-const { ModelLoader, Factory, Serializer } = coreModule;
-if (!ModelLoader || !Factory || !Serializer) {
-  throw new Error('Failed to load ModelLoader, Factory or Serializer from MODELFILE_PATH. Check the path or its exports.');
-}
+const { ModelLoader, Factory, Serializer } = await loadInstanceDependencies();
 
 let output = '';
 let error = '';
