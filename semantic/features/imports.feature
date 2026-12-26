@@ -25,7 +25,22 @@ Feature: Semantic Validation of CTO Model Imports
     When I validate the models
     Then no error should be thrown
 
-  
+  # Resolve the type against the full namespace version, including prerelease and build
+  # metadata. An aliased import must make the type available under its local name.
+  @rule:MODEL_FILE_001
+  Scenario Outline: Resolve <reference> from a namespace with prerelease and build metadata
+    Given I load the following models:
+      | model_file                                          | alias    |
+      | imports/models/MODEL_FILE_001/versioned_address.json | imported |
+      | imports/models/MODEL_FILE_001/<model>.json           | main     |
+    When I validate the models
+    Then no error should be thrown
+
+    Examples:
+      | reference        | model            |
+      | an imported type | versioned_import |
+      | an import alias  | aliased_import   |
+
   @skip-rust
   Scenario: Importing a non-existent type should throw an error
     Given I load the following models:

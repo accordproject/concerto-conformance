@@ -1,0 +1,5 @@
+namespace org.example.address@1.2.3-rc.1+build.7
+
+concept Address {
+  o String city
+}
