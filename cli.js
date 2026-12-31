@@ -1,7 +1,7 @@
 import inquirer from 'inquirer';
-import fs from 'fs';
 import { execSync } from 'child_process';
 
+const supportDir = new URL('./semantic/features/support/Javascript/', import.meta.url);
 const defaults = {
   ModelManager: '@accordproject/concerto-core',
   Parser: '@accordproject/concerto-cto',
@@ -16,8 +16,12 @@ async function run() {
     choices: ['Javascript', 'C#']
   });
 
-  const imports = {};
+  if (language === 'C#') {
+    execSync('npm run test:csharp', { stdio: 'inherit' });
+    return;
+  }
 
+  const env = { ...process.env };
   for (const comp of Object.keys(defaults)) {
     const { include } = await inquirer.prompt({
       type: 'confirm',
@@ -25,41 +29,24 @@ async function run() {
       message: `Do you want to test your own ${comp}?`
     });
 
-    if (include) {
-      const { path: userPath } = await inquirer.prompt({
-        type: 'input',
-        name: 'path',
-        message: `Enter import path for ${comp} (default: ${defaults[comp]}):`
-      });
+    if (!include) continue;
 
-      const finalPath = userPath.trim() || defaults[comp];
-      imports[comp] = `import { ${comp} } from '${finalPath}';`;
+    const { path } = await inquirer.prompt({
+      type: 'input',
+      name: 'path',
+      message: `Enter import path for ${comp} (default: ${defaults[comp]}):`
+    });
 
-    } else {
-      imports[comp] = `import { ${comp} } from '${defaults[comp]}';`;
-    }
+    const specifier = path.trim();
+    if (!specifier) continue;
+
+    // Preserve the import base of the original steps and world modules.
+    env[`${comp.toUpperCase()}_PATH`] = specifier.startsWith('.')
+      ? new URL(specifier, supportDir).href
+      : specifier;
   }
 
-  const templatePath = `semantic/features/support/templates/${language}`;
-  const outputPath = `semantic/features/support/${language}`;
-
-  const worldTemplate = fs.readFileSync(`${templatePath}/world.template.ts`, 'utf-8');
-  const worldOutput = worldTemplate.replace('{{MODELMANAGER_IMPORT}}', imports.ModelManager);
-  fs.writeFileSync(`${outputPath}/world.ts`, worldOutput);
-
-  const stepsTemplate = fs.readFileSync(`${templatePath}/steps.template.ts`, 'utf-8');
-  const stepsOutput = stepsTemplate
-    .replace('{{PARSER_IMPORT}}', imports.Parser)
-    .replace('{{MODELFILE_IMPORT}}', imports.ModelFile);
-  fs.writeFileSync(`${outputPath}/steps.ts`, stepsOutput);
-
-  console.log("Setup ready. Running tests...");
-
-  if (language === 'Javascript') {
-    execSync('npm test', { stdio: 'inherit' });
-  } else {
-    execSync('npm run test:csharp', { stdio: 'inherit' });
-  }
+  execSync('npm test', { stdio: 'inherit', env });
 }
 
 run();
